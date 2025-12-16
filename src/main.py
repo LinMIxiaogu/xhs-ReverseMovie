@@ -644,6 +644,97 @@ async def xhs_cover_image_enhancement(req: XhsCoverImageEnhancementRequest):
             "data": {}
         }
 
+@app.get("/login")
+async def login(code: str):
+    from src.service.authing_service import login_with_code
+    from fastapi.responses import RedirectResponse
+    """
+    用户登录接口
+
+    Args:
+        code: 授权码（从 query parameter 获取）
+
+    Returns:
+        重定向到前端页面，如果登录成功则设置 access_token cookie
+    """
+    try:
+        # TODO: 基于不同环境跳不同环境页面url
+        log_in_url = "http://localhost:5173"
+
+        # 调用 authing_service 进行登录验证
+        success, access_token = login_with_code(code)
+
+        if success and access_token:
+            # 登录成功，创建重定向响应并设置 cookie
+            response = RedirectResponse(url=log_in_url, status_code=302)
+            response.set_cookie(
+                key="xhs_master_access_token",
+                value=access_token,
+                httponly=True,  # 防止 JavaScript 访问
+                secure=False,  # 本地开发环境设为 False，生产环境应设为 True
+                samesite="lax",  # CSRF 保护
+                max_age=3600 * 24 * 7  # cookie 有效期 7 天
+            )
+            return response
+        else:
+            # 登录失败，返回错误信息
+            return {
+                "status": 1,
+                "message": "登录失败：授权码无效或已过期"
+            }
+    except Exception as e:
+        logger.exception(f"login_error: {str(e)}")
+        return {
+            "status": 1,
+            "message": f"登录失败: {str(e)}"
+        }
+
+from fastapi import Request as FastAPIRequest
+@app.get("/user_info")
+async def get_user_info_api(request: FastAPIRequest):
+    from src.service.authing_service import get_user_info
+    """
+    获取用户信息接口
+
+    从 cookie 中获取 access_token，然后查询用户信息
+
+    Returns:
+        用户信息或错误信息
+    """
+    try:
+        # TODO: 基于不同环境跳不同环境页面url
+        log_out_url = "http://localhost:5173"
+
+        # 从 cookie 中获取 access_token
+        access_token = request.cookies.get("xhs_master_access_token")
+
+        if not access_token:
+            return {
+                "status": 1,
+                "message": "未登录：缺少访问令牌"
+            }
+
+        # 调用 authing_service 获取用户信息
+        success, user_info = get_user_info(access_token)
+
+        if success and user_info:
+            user_info["log_out_url"] = log_out_url
+            return {
+                "status": 0,
+                "message": "success",
+                "data": user_info
+            }
+        else:
+            return {
+                "status": 1,
+                "message": "获取用户信息失败：令牌无效或已过期"
+            }
+    except Exception as e:
+        logger.exception(f"get_user_info_error: {str(e)}")
+        return {
+            "status": 1,
+            "message": f"获取用户信息失败: {str(e)}"
+        }
 
 if __name__ == "__main__":
     uvicorn.run(
