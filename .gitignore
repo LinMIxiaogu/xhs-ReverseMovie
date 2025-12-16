@@ -8,9 +8,9 @@ target/
 .settings/
 .project
 .classpath
-classes/**
 
 # idea ignore
+.vscode/
 .idea/
 *.ipr
 *.iml
@@ -34,10 +34,8 @@ Thumbs.db
 # *.tar
 # *.tar.gz
 
-# embedded tomcat
-tomcat.8080/**
-
 # pods ignore
 Pods/
 
-node_modules/
+# python
+__pycache__/
