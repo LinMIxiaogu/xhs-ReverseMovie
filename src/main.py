@@ -48,24 +48,24 @@ app.include_router(chat_message_router)
 
 
 @app.get("/onlinecheck")
-def get_current_time():
+def onlinecheck_get():
     """ 上线时的监控检测 """
     return "当前时间:" + datetime.now().isoformat()
 
 
 @app.head("/onlinecheck")
-def head_test():
+def onlinecheck_head():
     return Response(headers={"X-Dummy": "dummy"}, status_code=200)
 
 
 @app.get("/healthcheck.html")
-def get_current_time():
+def healthcheck_get():
     """ healthcheck 机制 """
     return "当前时间:" + datetime.now().isoformat()
 
 
 @app.head("/healthcheck.html")
-def head_test():
+def healthcheck_head():
     return Response(headers={"X-Dummy": "dummy"}, status_code=200)
 
 
@@ -644,6 +644,7 @@ async def xhs_cover_image_enhancement(req: XhsCoverImageEnhancementRequest):
             "data": {}
         }
 
+
 @app.get("/login")
 async def login(code: str):
     from src.service.authing_service import login_with_code
@@ -689,7 +690,10 @@ async def login(code: str):
             "message": f"登录失败: {str(e)}"
         }
 
+
 from fastapi import Request as FastAPIRequest
+
+
 @app.get("/user_info")
 async def get_user_info_api(request: FastAPIRequest):
     from src.service.authing_service import get_user_info
@@ -735,6 +739,7 @@ async def get_user_info_api(request: FastAPIRequest):
             "status": 1,
             "message": f"获取用户信息失败: {str(e)}"
         }
+
 
 if __name__ == "__main__":
     uvicorn.run(

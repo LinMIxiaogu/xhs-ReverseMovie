@@ -1,8 +1,9 @@
 """
 Authing 认证服务
 """
-import requests
 from typing import Tuple, Dict
+
+import requests
 
 # 全局变量配置
 AUTHING_DOMAIN = "https://gpwwb0i5orrh-demo.authing.cn"
@@ -30,7 +31,7 @@ def login_with_code(code: str) -> Tuple[bool, str]:
         'client_secret': CLIENT_SECRET,
         'grant_type': GRANT_TYPE
     }
-    
+
     try:
         token_response = requests.post(
             token_url,
@@ -39,13 +40,13 @@ def login_with_code(code: str) -> Tuple[bool, str]:
         )
         token_response.raise_for_status()
         token_result = token_response.json()
-        
+
         access_token = token_result.get('access_token', '')
-        
+
         # 只有 access_token 不为空字符的时候才继续验证
         if not access_token:
             return False, ''
-        
+
         # 步骤2: 基于 access_token 判断是否登录成功
         introspection_url = f"{AUTHING_DOMAIN}/oidc/token/introspection"
         introspection_data = {
@@ -54,7 +55,7 @@ def login_with_code(code: str) -> Tuple[bool, str]:
             'token': access_token,
             'strict': 'false'
         }
-        
+
         introspection_response = requests.post(
             introspection_url,
             data=introspection_data,
@@ -62,15 +63,15 @@ def login_with_code(code: str) -> Tuple[bool, str]:
         )
         introspection_response.raise_for_status()
         introspection_result = introspection_response.json()
-        
+
         # 只有当 active 为 true 的时候才算登录成功
         is_active = introspection_result.get('active', False)
-        
+
         if is_active:
             return True, access_token
         else:
             return False, ''
-            
+
     except Exception as e:
         # 发生任何异常都视为登录失败
         print(f"登录失败: {str(e)}")
@@ -92,14 +93,14 @@ def get_user_info(access_token: str) -> Tuple[bool, Dict]:
     try:
         user_info_url = f"{AUTHING_DOMAIN}/oidc/me"
         params = {'access_token': access_token}
-        
+
         response = requests.get(user_info_url, params=params)
         response.raise_for_status()
         raw_user_info = response.json()
-        
+
         # 只有当 sub 不为空的时候才算成功
         sub = raw_user_info.get('sub', '')
-        
+
         if sub:
             # 手动提取需要的字段
             user_info = {
@@ -117,9 +118,8 @@ def get_user_info(access_token: str) -> Tuple[bool, Dict]:
             return True, user_info
         else:
             return False, {}
-            
+
     except Exception as e:
         # 发生任何异常都视为获取失败
         print(f"获取用户信息失败: {str(e)}")
         return False, {}
-
