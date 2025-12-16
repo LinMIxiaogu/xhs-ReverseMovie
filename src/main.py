@@ -10,7 +10,7 @@ from typing import Dict, Any, Optional
 from typing import List
 
 import uvicorn
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, Response, UploadFile, File
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
@@ -45,6 +45,28 @@ app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(video_workflow_router)
 app.include_router(chat_message_router)
+
+
+@app.get("/onlinecheck")
+def get_current_time():
+    """ 上线时的监控检测 """
+    return "当前时间:" + datetime.now().isoformat()
+
+
+@app.head("/onlinecheck")
+def head_test():
+    return Response(headers={"X-Dummy": "dummy"}, status_code=200)
+
+
+@app.get("/healthcheck.html")
+def get_current_time():
+    """ healthcheck 机制 """
+    return "当前时间:" + datetime.now().isoformat()
+
+
+@app.head("/healthcheck.html")
+def head_test():
+    return Response(headers={"X-Dummy": "dummy"}, status_code=200)
 
 
 @app.post("/chat/stream", response_class=StreamingResponse)
