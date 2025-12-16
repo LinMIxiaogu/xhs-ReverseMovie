@@ -90,6 +90,7 @@ portalocker==3.2.0
 propcache==0.3.1
 protobuf==5.29.4
 psycopg-pool==3.2.6
+psycopg2-binary==2.9.10
 pycryptodome==3.23.0
 pydantic==2.11.5
 pydantic-settings==2.9.1
