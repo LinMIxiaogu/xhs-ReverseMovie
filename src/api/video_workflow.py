@@ -1,13 +1,14 @@
 """
 视频工作流相关API接口
 """
+import json
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 
-from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException, Query, Body
+from pydantic import BaseModel, Field
 
-from src.database.models import VideoWorkflowRecordQuery
+from src.database.models import VideoWorkflowRecordQuery, VideoWorkflowRecordUpdate
 from src.database.video_workflow_record_service import video_workflow_record_service
 
 logger = logging.getLogger(__name__)
@@ -253,4 +254,73 @@ async def query_workflow_records(
         raise HTTPException(
             status_code=500,
             detail=f"查询失败: {str(e)}"
+        )
+
+
+class UpdateNoteContentRequest(BaseModel):
+    """更新笔记内容请求模型"""
+    session_id: str = Field(..., description="会话ID")
+    username: Optional[str] = Field(None, description="用户名，如果为空则为global")
+    title: str = Field(..., description="标题")
+    content: str = Field(..., description="内容")
+    tag_list: List[str] = Field(..., description="标签列表")
+    image_list: List[str] = Field(..., description="图片列表")
+
+
+class UpdateNoteContentResponse(BaseModel):
+    """更新笔记内容响应模型"""
+    success: bool
+    message: str
+    data: Optional[Dict[str, Any]] = None
+
+
+@router.post("/update-note", response_model=UpdateNoteContentResponse)
+async def update_note_content(
+        request: UpdateNoteContentRequest = Body(...)
+):
+    """
+    更新笔记内容
+    
+    Args:
+        request: 更新请求，包含：
+            - session_id: 会话ID
+            - username: 用户名（可选，默认为"global"）
+            - title: 标题
+            - content: 内容
+            - tag_list: 标签列表
+            - image_list: 图片列表
+            
+    Returns:
+        UpdateNoteContentResponse: 更新结果响应
+    """
+    try:
+        # 调用服务层方法处理业务逻辑
+        success, message, data = await video_workflow_record_service.update_note_content(
+            session_id=request.session_id,
+            username=request.username,
+            title=request.title,
+            content=request.content,
+            tag_list=request.tag_list,
+            image_list=request.image_list
+        )
+        
+        # 根据结果返回响应
+        if not success:
+            return UpdateNoteContentResponse(
+                success=False,
+                message=message,
+                data=data
+            )
+        
+        return UpdateNoteContentResponse(
+            success=True,
+            message=message,
+            data=data
+        )
+        
+    except Exception as e:
+        logger.error(f"更新笔记内容API调用失败: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"更新失败: {str(e)}"
         )

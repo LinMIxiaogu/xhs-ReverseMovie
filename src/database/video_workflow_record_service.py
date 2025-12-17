@@ -394,6 +394,141 @@ class VideoWorkflowRecordService:
             logger.error(f"获取统计信息失败: {e}")
             raise
 
+    async def update_note_content(
+            self,
+            session_id: str,
+            username: Optional[str],
+            title: str,
+            content: str,
+            tag_list: List[str],
+            image_list: List[str]
+    ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
+        """
+        更新笔记内容
+        
+        Args:
+            session_id: 会话ID
+            username: 用户名，如果为None或空则使用"global"
+            title: 标题
+            content: 内容
+            tag_list: 标签列表
+            image_list: 图片列表
+            
+        Returns:
+            (成功标志, 消息, 数据字典)
+        """
+        try:
+            # 处理 username，如果为空则设为 "global"
+            username = username if username else "global"
+            
+            # 构建查询参数
+            query_params = VideoWorkflowRecordQuery(
+                session_id=session_id,
+                username=username,
+                limit=1,
+                offset=0
+            )
+            
+            # 查询记录
+            records, total_count = await self.query_workflow_records(query_params)
+            
+            if not records or total_count == 0:
+                return (
+                    False,
+                    f"未找到会话ID为 {session_id}、用户名为 {username} 的记录",
+                    None
+                )
+            
+            # 获取第一条记录
+            record = records[0]
+            
+            # 解析 ext 字段
+            try:
+                if record.ext:
+                    ext_data = json.loads(record.ext) if isinstance(record.ext, str) else record.ext
+                else:
+                    ext_data = {}
+            except json.JSONDecodeError as e:
+                logger.error(f"解析 ext 字段失败: {e}")
+                return (
+                    False,
+                    f"ext 字段格式错误: {str(e)}",
+                    None
+                )
+            
+            # 获取 state 字段
+            state = ext_data.get("state", {})
+            
+            # 获取 xhs_final_text_node_result 字段
+            xhs_final_text_node_result = state.get("xhs_final_text_node_result", {})
+            
+            # 记录更新前的值（用于日志）
+            old_values = {
+                "title": xhs_final_text_node_result.get("title"),
+                "full_caption": xhs_final_text_node_result.get("full_caption"),
+                "hashtags": xhs_final_text_node_result.get("hashtags"),
+                "images": xhs_final_text_node_result.get("images")
+            }
+            
+            # 更新字段
+            xhs_final_text_node_result["title"] = title
+            xhs_final_text_node_result["full_caption"] = content
+            xhs_final_text_node_result["hashtags"] = tag_list
+            xhs_final_text_node_result["images"] = image_list
+            
+            # 写回 state
+            state["xhs_final_text_node_result"] = xhs_final_text_node_result
+            
+            # 写回 ext_data
+            ext_data["state"] = state
+            
+            # 转换为 JSON 字符串
+            updated_ext_json = json.dumps(ext_data, ensure_ascii=False)
+            
+            # 更新记录
+            update_data = VideoWorkflowRecordUpdate(ext=updated_ext_json)
+            updated_record = await self.update_workflow_record(record.id, update_data)
+            
+            if not updated_record:
+                return (
+                    False,
+                    "更新记录失败",
+                    None
+                )
+            
+            # 记录日志
+            logger.info(
+                f"成功更新笔记内容: session_id={session_id}, username={username}, "
+                f"record_id={record.id}, title='{title}', "
+                f"tags={len(tag_list)}, images={len(image_list)}"
+            )
+            
+            # 返回成功响应
+            return (
+                True,
+                f"成功更新会话 {session_id} 的笔记内容",
+                {
+                    "session_id": session_id,
+                    "username": username,
+                    "record_id": record.id,
+                    "old_values": old_values,
+                    "updated_fields": {
+                        "title": title,
+                        "content": content,
+                        "tag_list": tag_list,
+                        "image_list": image_list
+                    }
+                }
+            )
+            
+        except Exception as e:
+            logger.error(f"更新笔记内容失败: session_id={session_id}, username={username}, error={e}", exc_info=True)
+            return (
+                False,
+                f"更新失败: {str(e)}",
+                None
+            )
+
     async def close(self) -> None:
         """关闭服务"""
         await db_manager.close()
