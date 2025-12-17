@@ -38,19 +38,18 @@ from src.service.xhs_hot_leaderboard import get_xhs_hot_leaderboard as fetch_xhs
 
 # 配置日志
 current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(current_dir)
 
+# 确保日志目录存在
+os.makedirs('/home/q/www/default.qunar.com/logs', exist_ok=True)
+
+# 加载配置
 try:
-    logging.config.fileConfig(os.path.join(project_root, "conf/logging.conf"), disable_existing_loggers=False)
-except Exception as e:
-    print(f"日志配置文件加载失败，使用默认配置: {e}")
-    logging.basicConfig(
-        level=logging.INFO,
-        format='[%(asctime)s] %(levelname)s in %(filename)s:%(lineno)d - %(message)s',
-        force=True
-    )
+    logging.config.fileConfig(os.path.join(current_dir, "../conf/logging.conf"), disable_existing_loggers=False)
+except Exception:
+    logging.basicConfig(level=logging.INFO,
+                        format='[%(asctime)s] %(levelname)s in %(filename)s:%(lineno)d - %(message)s', force=True)
 
-logger = logging.getLogger("chat-api")
+logger = logging.getLogger(__name__)
 
 # 创建FastAPI应用
 app = FastAPI(title="增强型 SSE 对话服务")
