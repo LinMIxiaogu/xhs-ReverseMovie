@@ -9,6 +9,6 @@ uv pip install -r requirements.txt --index-url http://devpi.corp.qunar.com/qunar
 
 export APP_CODE_ENV_NAME="prod"
 
-export RUN_CMD="python src/main.py"
+export RUN_CMD="python -m src.main"
 
 echo "start_env==>结束：$(date '+%Y-%m-%d %H:%M:%S') "

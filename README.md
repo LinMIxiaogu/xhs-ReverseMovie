@@ -82,7 +82,7 @@ graph TD
 
 - scenedetect（`pip install scenedetect`）：自动识别视频中的场景切换点（镜头切换），将视频按场景分段
     - 场景检测和关键帧提取
-- cv2（`pip install opencv-python`）：OpenCV 的 Python 接口
+- cv2（`pip install opencv-python-headless`）：OpenCV 的 Python 接口
     - 视频帧读取（`cv2.VideoCapture`）
     - 从视频帧中提取颜色特征（HSV 颜色直方图）
 - sklearn（`pip install scikit-learn`）：

@@ -67,7 +67,7 @@ multidict==6.4.4
 mypy_extensions==1.1.0
 numpy==2.2.6
 openai==1.82.0
-opencv-python==4.10.0.84
+opencv-python-headless==4.10.0.84
 opentelemetry-api==1.33.1
 opentelemetry-exporter-otlp==1.33.1
 opentelemetry-exporter-otlp-proto-common==1.33.1
@@ -90,6 +90,7 @@ portalocker==3.2.0
 propcache==0.3.1
 protobuf==5.29.4
 psycopg-pool==3.2.6
+psycopg2-binary==2.9.10
 pycryptodome==3.23.0
 pydantic==2.11.5
 pydantic-settings==2.9.1
