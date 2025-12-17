@@ -6,6 +6,7 @@ from typing import Literal, List, Optional
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from src.graph.llm.config import llm_factory
+from src.graph.llm.openrouter import create_llm_by_biz
 from src.prompts.template import get_prompt_template_formatted
 from src.service.vlm_service import vlm_service
 
@@ -61,8 +62,7 @@ async def stream_updated_xhs_content(
             ORIGIN_TEXT=transcript_text,
             STYLE=style_text,
         )
-
-        llm = llm_factory.create_llm("azure/gpt-5-chat-2025-08-07")
+        llm = create_llm_by_biz("updated_xhs_content")
         langchain_messages = [SystemMessage(content=prompt)]
         # 用户优化要求以用户消息形式传递，避免与系统提示割裂
         if requirements and requirements.strip():

@@ -14,6 +14,7 @@ from .models import (
 from .video_workflow_record_dao import video_workflow_record_dao as video_workflow_dao, VideoWorkflowRecordDAO
 from .video_workflow_record_service import video_workflow_record_service as video_workflow_service, \
     VideoWorkflowRecordService
+from .ext_utils import parse_state_from_ext
 
 __all__ = [
     # 配置
@@ -39,4 +40,7 @@ __all__ = [
     # 服务层
     "video_workflow_service",
     "VideoWorkflowRecordService",
+    
+    # 工具函数
+    "parse_state_from_ext",
 ]

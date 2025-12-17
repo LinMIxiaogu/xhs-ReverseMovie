@@ -12,9 +12,10 @@ from .models import (
     VideoWorkflowRecord,
     VideoWorkflowRecordCreate,
     VideoWorkflowRecordUpdate,
-    VideoWorkflowRecordQuery,
+    VideoWorkflowRecordQuery, ExtendData,
 )
 from .video_workflow_record_dao import video_workflow_record_dao
+from .ext_utils import parse_state_from_ext
 
 logger = logging.getLogger(__name__)
 
@@ -441,26 +442,31 @@ class VideoWorkflowRecordService:
             
             # 获取第一条记录
             record = records[0]
-            
-            # 解析 ext 字段
-            try:
-                if record.ext:
-                    ext_data = json.loads(record.ext) if isinstance(record.ext, str) else record.ext
-                else:
-                    ext_data = {}
-            except json.JSONDecodeError as e:
-                logger.error(f"解析 ext 字段失败: {e}")
-                return (
-                    False,
-                    f"ext 字段格式错误: {str(e)}",
-                    None
-                )
-            
-            # 获取 state 字段
-            state = ext_data.get("state", {})
+
+            state = parse_state_from_ext(record.ext)
             
             # 获取 xhs_final_text_node_result 字段
             xhs_final_text_node_result = state.get("xhs_final_text_node_result", {})
+            logger.debug(f"xhs_final_text_node_result 类型: {type(xhs_final_text_node_result)}")
+            
+            # 如果 xhs_final_text_node_result 是字符串，需要再次解析
+            if isinstance(xhs_final_text_node_result, str):
+                logger.warning(f"xhs_final_text_node_result 是字符串类型，尝试再次解析")
+                try:
+                    xhs_final_text_node_result = json.loads(xhs_final_text_node_result)
+                    logger.info(f"xhs_final_text_node_result 再次解析成功，类型: {type(xhs_final_text_node_result)}")
+                except json.JSONDecodeError as e:
+                    logger.error(f"解析 xhs_final_text_node_result 字段失败: {e}")
+                    return (
+                        False,
+                        f"xhs_final_text_node_result 字段格式错误: {str(e)}",
+                        None
+                    )
+            
+            # 确保 xhs_final_text_node_result 是字典
+            if not isinstance(xhs_final_text_node_result, dict):
+                logger.warning(f"xhs_final_text_node_result 不是字典类型: {type(xhs_final_text_node_result)}, 创建新的对象")
+                xhs_final_text_node_result = {}
             
             # 记录更新前的值（用于日志）
             old_values = {
@@ -479,14 +485,10 @@ class VideoWorkflowRecordService:
             # 写回 state
             state["xhs_final_text_node_result"] = xhs_final_text_node_result
             
-            # 写回 ext_data
-            ext_data["state"] = state
-            
-            # 转换为 JSON 字符串
-            updated_ext_json = json.dumps(ext_data, ensure_ascii=False)
+            # 创建更新数据 - ExtMixin 的 validator 会自动处理 ExtendData 对象的 JSON 序列化
+            update_data = VideoWorkflowRecordUpdate(ext=ExtendData(state=state))
             
             # 更新记录
-            update_data = VideoWorkflowRecordUpdate(ext=updated_ext_json)
             updated_record = await self.update_workflow_record(record.id, update_data)
             
             if not updated_record:

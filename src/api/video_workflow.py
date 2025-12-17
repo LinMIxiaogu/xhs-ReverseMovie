@@ -1,14 +1,13 @@
 """
 视频工作流相关API接口
 """
-import json
 import logging
 from typing import Dict, Any, Optional, List
 
 from fastapi import APIRouter, HTTPException, Query, Body
 from pydantic import BaseModel, Field
 
-from src.database.models import VideoWorkflowRecordQuery, VideoWorkflowRecordUpdate
+from src.database.models import VideoWorkflowRecordQuery
 from src.database.video_workflow_record_service import video_workflow_record_service
 
 logger = logging.getLogger(__name__)
