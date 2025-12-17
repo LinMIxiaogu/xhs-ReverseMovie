@@ -21,7 +21,7 @@ class QunarImageModel(Runnable):
         pass
     def _generate_trace_id(self) -> str:
         """生成唯一的trace ID"""
-        return f"{os.getenv("LLM_MODEL_CONFIG_APP_CODE_IMAGE_ENHANCEMENT", 'qal_wangwei')}_{uuid.uuid4().hex[:32]}"
+        return f"qal_wangwei_{uuid.uuid4().hex[:32]}"
 
     def _build_header(self, trace_id: Optional[str] = None) -> Dict[str, Any]:
         """构建请求头"""
