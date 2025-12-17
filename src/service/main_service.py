@@ -19,8 +19,6 @@ from .vlm_service import vlm_service
 from ..app.response.asr_models import VideoProcessResponse, KeyFrame, KeyFrameExtractionResult
 from ..utils.storage_config import storage_config
 
-# 配置日志
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 

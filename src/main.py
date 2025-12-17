@@ -3,6 +3,7 @@ API路由模块
 """
 import json
 import logging
+import logging.config
 import os
 import uuid
 from datetime import datetime
@@ -34,6 +35,20 @@ from src.service.img2img_service import img2img_service
 from src.service.obs_service import obs_service
 from src.service.xhs_hot_keyword_service import get_default_xhs_hot_keyword_service
 from src.service.xhs_hot_leaderboard import get_xhs_hot_leaderboard as fetch_xhs_hot_leaderboard
+
+# 配置日志
+current_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(current_dir)
+
+try:
+    logging.config.fileConfig(os.path.join(project_root, "conf/logging.conf"), disable_existing_loggers=False)
+except Exception as e:
+    print(f"日志配置文件加载失败，使用默认配置: {e}")
+    logging.basicConfig(
+        level=logging.INFO,
+        format='[%(asctime)s] %(levelname)s in %(filename)s:%(lineno)d - %(message)s',
+        force=True
+    )
 
 logger = logging.getLogger("chat-api")
 

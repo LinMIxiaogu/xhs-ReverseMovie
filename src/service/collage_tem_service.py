@@ -30,8 +30,6 @@ State = Any
 
 
 logger = logging.getLogger(__name__)
-# 配置日志
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # 统一路径：项目根目录 + data/templates
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
