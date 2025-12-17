@@ -7,6 +7,7 @@ from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_openai import ChatOpenAI, OpenAI
 
 from src.graph.llm.OpenRouterImageModel import OpenRouterImageModel
+from src.graph.llm.QunarImageModel import QunarImageModel
 
 load_dotenv()
 
@@ -133,7 +134,7 @@ def _create_openrouter_llm(model: str, api_key: str, base_url: str, temperature:
     return ChatOpenAI(**config)
 
 
-def create_llm_by_biz(biz_name: str, **overrides) -> ChatOpenAI | OpenRouterImageClient:
+def create_llm_by_biz(biz_name: str, **overrides) -> ChatOpenAI | OpenRouterImageClient | QunarImageModel:
     params = resolve_biz_params(biz_name)
     model = overrides.pop("model", params.get("model"))
     temperature = overrides.pop("temperature", params.get("temperature"))
@@ -151,6 +152,12 @@ def create_llm_by_biz(biz_name: str, **overrides) -> ChatOpenAI | OpenRouterImag
             temperature=temperature,
             max_tokens=max_tokens
         )
+    # 2. 如果是去哪儿图生图需求，返回 QunarImageModel
+    elif model_type.upper() == "QUNAR_IMAGE":
+        return QunarImageModel(
+            model=model,
+            **overrides  # 将所有额外参数传递给 QunarImageModel
+        )
     elif model_type.upper() == "THINKING":
         return _create_openrouter_llm(
             model=model,
@@ -161,7 +168,7 @@ def create_llm_by_biz(biz_name: str, **overrides) -> ChatOpenAI | OpenRouterImag
             frequency_penalty=0,
             presence_penalty=0
         )
-    # 3. 如果是普通对话，返回 LangChain 标准类
+    # 4. 如果是普通对话，返回 LangChain 标准类
     else:
         return _create_openrouter_llm(
             model=model,
