@@ -13,6 +13,27 @@ fi
 # 重新加载 shell 配置
 source ~/.bashrc
 
+# 安装 ffmpeg（用于视频音频处理）
+echo "安装 ffmpeg..."
+if command -v conda &> /dev/null; then
+    conda install -c conda-forge ffmpeg -y
+elif command -v apt-get &> /dev/null; then
+    sudo apt-get update && sudo apt-get install -y ffmpeg
+elif command -v yum &> /dev/null; then
+    sudo yum install -y ffmpeg
+elif command -v brew &> /dev/null; then
+    brew install ffmpeg
+else
+    echo "警告: 无法自动安装 ffmpeg，请手动安装"
+fi
+
+# 验证 ffmpeg 安装
+if command -v ffmpeg &> /dev/null; then
+    echo "ffmpeg 安装成功: $(ffmpeg -version | head -n 1)"
+else
+    echo "警告: ffmpeg 安装失败，请手动安装"
+fi
+
 pip install uv -i http://devpi.corp.qunar.com/qunar/dev/+simple/ --trusted-host devpi.corp.qunar.com
 
 uv pip install -r requirements.txt --index-url http://devpi.corp.qunar.com/qunar/dev/+simple/ --trusted-host devpi.corp.qunar.com --system
