@@ -166,12 +166,8 @@ class MainService:
             else:
                 logger.error(f"ffmpeg执行失败: {result.stderr}")
                 return None
-
-        except subprocess.TimeoutExpired:
-            logger.error("音频提取超时")
-            return None
         except Exception as e:
-            logger.error(f"提取音频时发生错误: {str(e)}")
+            logger.exception("提取音频时发生错误")
             return None
 
     async def upload_audio_file(self, audio_path: str) -> Optional[str]:
