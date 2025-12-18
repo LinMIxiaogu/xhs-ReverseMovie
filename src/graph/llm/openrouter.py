@@ -9,7 +9,28 @@ from langchain_openai import ChatOpenAI, OpenAI
 from src.graph.llm.OpenRouterImageModel import OpenRouterImageModel
 from src.graph.llm.QunarImageModel import QunarImageModel
 
-load_dotenv()
+# 判断是否为本地开发环境
+# 如果 APP_CODE_ENV_NAME 已经在环境变量中设置，说明是部署环境，不需要加载 .env 文件
+# 如果没有设置，说明是本地开发环境，需要加载 .env 文件
+if 'APP_CODE_ENV_NAME' not in os.environ:
+    # 本地开发环境：尝试加载 .env 文件
+    env_files_to_try = ['.env.beta', '.env.dev', '.env.local', '.env']
+    loaded = False
+    
+    for env_file in env_files_to_try:
+        if os.path.exists(env_file):
+            load_dotenv(env_file)
+            print(f"本地开发环境已加载配置: {env_file}")
+            loaded = True
+            break
+    
+    if not loaded:
+        load_dotenv()  # 尝试加载默认环境变量
+        print("本地开发环境: 未找到 .env 文件，使用系统环境变量")
+else:
+    # 部署环境：环境变量已通过启动脚本设置，不需要加载 .env 文件
+    env_name = os.getenv('APP_CODE_ENV_NAME')
+    print(f"部署环境 ({env_name}): 使用启动脚本设置的环境变量")
 
 
 def _parse_float(value: Any, default: float) -> float:
