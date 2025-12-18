@@ -22,34 +22,6 @@ source ~/.bashrc
 # 激活新环境
 conda activate py311
 
-conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
-conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
-conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
-conda config --set show_channel_urls yes
-
-# 安装 ffmpeg 和 OpenCV 相关依赖
-echo "安装 ffmpeg 和相关依赖..."
-
-# 优先使用系统包管理器安装 ffmpeg（更快更稳定）
-if command -v apt-get &> /dev/null; then
-    echo "使用 apt-get 安装 ffmpeg..."
-    sudo apt-get update && sudo apt-get install -y ffmpeg
-elif command -v yum &> /dev/null; then
-    sudo yum install -y ffmpeg
-elif command -v brew &> /dev/null; then
-    brew install ffmpeg
-else
-    echo "警告: 无法自动安装 ffmpeg，请手动安装"
-fi
-
-# 验证 ffmpeg 安装
-if command -v ffmpeg &> /dev/null; then
-    echo "ffmpeg 安装成功: $(ffmpeg -version | head -n 1)"
-else
-    echo "警告: ffmpeg 安装失败，请手动安装"
-fi
-
-
 pip install uv -i http://devpi.corp.qunar.com/qunar/dev/+simple/ --trusted-host devpi.corp.qunar.com
 
 uv pip install -r requirements.txt --index-url http://devpi.corp.qunar.com/qunar/dev/+simple/ --trusted-host devpi.corp.qunar.com --system
