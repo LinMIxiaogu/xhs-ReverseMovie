@@ -24,7 +24,7 @@ conda activate py311
 
 # 安装 ffmpeg 和 OpenCV 相关依赖
 echo "安装 ffmpeg 和相关依赖..."
-conda install -c conda-forge ffmpeg -y
+pip install ffmpeg -i http://devpi.corp.qunar.com/qunar/dev/+simple/ --trusted-host devpi.corp.qunar.com
 
 
 # 验证 ffmpeg 安装
