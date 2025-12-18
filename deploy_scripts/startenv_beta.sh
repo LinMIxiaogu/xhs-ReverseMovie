@@ -35,24 +35,18 @@ if command -v apt-get &> /dev/null; then
     echo "使用 apt-get 安装 ffmpeg..."
     sudo apt-get update && sudo apt-get install -y ffmpeg
 elif command -v yum &> /dev/null; then
-    echo "使用 yum 安装 ffmpeg..."
-    sudo yum install -y ffmpeg ffmpeg-devel
-elif ! command -v ffmpeg &> /dev/null; then
-    # 如果系统包管理器不可用且 ffmpeg 不存在，才使用 conda
-    echo "使用 mamba 安装 ffmpeg（更快的依赖解决器）..."
-    # 安装 mamba
-    conda install -n base -c conda-forge mamba -y
-    # 使用 mamba 安装 ffmpeg
-    mamba install -c conda-forge ffmpeg -y
+    sudo yum install -y ffmpeg
+elif command -v brew &> /dev/null; then
+    brew install ffmpeg
+else
+    echo "警告: 无法自动安装 ffmpeg，请手动安装"
 fi
 
 # 验证 ffmpeg 安装
 if command -v ffmpeg &> /dev/null; then
-    echo "✓ ffmpeg 安装成功: $(ffmpeg -version | head -n 1)"
+    echo "ffmpeg 安装成功: $(ffmpeg -version | head -n 1)"
 else
-    echo "⚠ 警告: ffmpeg 安装失败，请手动安装"
-    echo "  可以尝试: sudo apt-get install ffmpeg"
-    echo "  或访问: https://ffmpeg.org/download.html"
+    echo "警告: ffmpeg 安装失败，请手动安装"
 fi
 
 
