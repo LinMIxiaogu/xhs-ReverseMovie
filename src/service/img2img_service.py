@@ -220,21 +220,21 @@ class Img2ImgService:
                 transformed_data = {
                     "status": "SUCCESS",
                     "media_url": result.get("oss_url"),
-                    "task_id": f"openrouter_{os.urandom(8).hex()}",  # 生成一个假的task_id保持兼容性
+                    "task_id": f"enhancement_{os.urandom(8).hex()}",  # 生成一个假的task_id保持兼容性
                     "consume": 0,  # OpenRouter的消费计算方式不同，暂时设为0
                     "balance": 0,  # 余额信息不适用
-                    "billing_metric": "openrouter_tokens"
+                    "billing_metric": "enhancement_tokens"
                 }
-                logger.info(f'OpenRouter图像处理完成: {source_image} -> {result.get("oss_url")}')
+                logger.info(f'图像处理完成: {source_image} -> {result.get("oss_url")}')
                 return transformed_data
             else:
                 # 处理失败
-                error_msg = result.get("message", "OpenRouter图像处理失败")
-                logger.error(f'OpenRouter图像处理失败: {error_msg}')
+                error_msg = result.get("message", "图像处理失败")
+                logger.error(f'图像处理失败: {error_msg}')
                 raise Exception(error_msg)
 
         except Exception as e:
-            logger.error(f'OpenRouter图像处理异常: {str(e)}')
+            logger.error(f'图像处理异常: {str(e)}')
             raise
 
     async def enhance_image_and_upload(self, image_url: str) -> Dict[str, Any]:

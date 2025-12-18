@@ -8,6 +8,8 @@ import aiohttp
 from langchain_core.messages import BaseMessage, AIMessage, SystemMessage, HumanMessage
 from langchain_core.runnables import Runnable, RunnableConfig
 
+from src.service.obs_service import obs_service
+
 logger = logging.getLogger(__name__)
 
 
@@ -249,11 +251,12 @@ class QunarImageModel(Runnable):
 
                 if status == "SUCCESS":  # 任务完成
                     transformed_data = self.transform_img2img_response(query_response)
+                    oss_url = await obs_service.upload_from_url(transformed_data.get("media_url", ""))
                     # 同时返回每次调用（查询）的消费列表
                     transformed_data["consume"] = qinfo.get("Consume", 0)
                     logger.info(f'Img2img processing completed for task: {task_id}')
                     # 返回 media_url 作为 AIMessage 的内容
-                    return AIMessage(content=transformed_data.get("media_url", ""))
+                    return AIMessage(content=oss_url)
                 elif status == "FAILED":  # 任务失败
                     logger.error(f'Img2img task failed: {task_id}')
                     raise Exception(f'Img2img task failed: {task_id}')
