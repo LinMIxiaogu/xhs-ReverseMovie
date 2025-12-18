@@ -153,13 +153,14 @@ class EventQueueManager:
                 if session_id:
                     # 延迟导入避免循环导入
                     from ...database import video_workflow_service
-                    from ...database.models import VideoWorkflowStatus
+                    from ...database.models import VideoWorkflowStatus, VideoWorkflowRecordQuery
 
                     # 查找对应的工作流记录并更新状态
-                    records, _ = await video_workflow_service.query_workflow_records(
+                    query_params = VideoWorkflowRecordQuery(
                         session_id=session_id,
                         limit=1
                     )
+                    records, _ = await video_workflow_service.query_workflow_records(query_params)
 
                     if records:
                         record = records[0]
