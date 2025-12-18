@@ -228,7 +228,7 @@ async def query_workflow_records_api(session_id: str):
     try:
         query_params = VideoWorkflowRecordQuery(
             session_id=session_id,
-            status=2,
+            status="SUCCESS",
         )
         records, total = await video_workflow_service.query_workflow_records(query_params)
         # 统一序列化

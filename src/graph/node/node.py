@@ -1220,7 +1220,7 @@ async def xhs_note_scoring_node(state: State) -> Command[Literal[END]]:
             workflow_id=state.get("workflow_id") or "1",
             video_url=state.get("video_url") or "",
             extend_data=ExtendData(state=state),
-            status=2
+            status="SUCCESS"
         )
         await video_workflow_service.create_or_update_workflow_record(state.get("session_id"), state.get("workflow_id"),
                                                                       recoder)
